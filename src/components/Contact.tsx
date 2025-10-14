@@ -114,7 +114,7 @@ function Contact() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-4 py-3 glass-effect-strong border border-white/20 rounded-lg text-white placeholder-gray-500 focus:border-white focus:outline-none transition-colors duration-300"
-                  placeholder="John Doe"
+                  placeholder="Ruban"
                   required
                 />
               </div>
@@ -129,7 +129,7 @@ function Contact() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 glass-effect-strong border border-white/20 rounded-lg text-white placeholder-gray-500 focus:border-white focus:outline-none transition-colors duration-300"
-                  placeholder="john@example.com"
+                  placeholder="ruban@example.com"
                   required
                 />
               </div>

@@ -84,7 +84,7 @@ function Hero({ activeSection, setActiveSection }: HeroProps) {
                 <div className="w-full h-full glass-effect-strong transform rotate-45 rounded-3xl shadow-2xl shadow-white/20 border-4 border-white/30 overflow-hidden">
                   <div className="w-full h-full transform -rotate-45 scale-150 flex items-center justify-center">
                     <img
-                      src="\src\images\bg_image_1.jpg"
+                      src="\src\assets\bg_image_1.jpg"
                       alt="Rubanesh"
                       className="w-full h-full object-cover"
                     />
