@@ -13,13 +13,10 @@ function Hero({ activeSection, setActiveSection }: HeroProps) {
         <div className="absolute w-96 h-96 bg-white/5 rounded-full blur-3xl -bottom-48 -right-48 animate-pulse delay-1000"></div>
       </div>
 
-      <div className="max-w-7xl w-full mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+      <div className="heading max-w-7xl w-full mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
         <div className="space-y-8 animate-fade-in-up">
           <div className="space-y-4">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-1 bg-white rounded-full"></div>
-              <Sparkles className="text-white" size={24} />
-            </div>
+
 
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
               Hello, I'm{' '}
@@ -45,17 +42,32 @@ function Hero({ activeSection, setActiveSection }: HeroProps) {
 
           <div className="flex flex-wrap gap-4 pt-4">
             <button
-              onClick={() => setActiveSection('projects')}
+              onClick={() => {
+                const projectsSection = document.getElementById("projects");
+                if (projectsSection) {
+                  projectsSection.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
               className="px-8 py-4 bg-white text-black hover:bg-gray-200 rounded-full font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-white/50"
             >
               View My Work
             </button>
             <button
-              onClick={() => setActiveSection('contact')}
+              onClick={() => {
+                // Update nav bar active state
+                setActiveSection("contact");
+
+                // Scroll smoothly to the Contact section
+                const contactSection = document.getElementById("contact");
+                if (contactSection) {
+                  contactSection.scrollIntoView({ behavior: "smooth" });
+                }
+              }}
               className="px-8 py-4 glass-effect border-2 border-white/30 hover:bg-white/10 rounded-full font-medium transition-all duration-300 transform hover:scale-105"
             >
               Get In Touch
             </button>
+
           </div>
         </div>
 
@@ -72,7 +84,7 @@ function Hero({ activeSection, setActiveSection }: HeroProps) {
                 <div className="w-full h-full glass-effect-strong transform rotate-45 rounded-3xl shadow-2xl shadow-white/20 border-4 border-white/30 overflow-hidden">
                   <div className="w-full h-full transform -rotate-45 scale-150 flex items-center justify-center">
                     <img
-                      src="https://images.pexels.com/photos/5212317/pexels-photo-5212317.jpeg?auto=compress&cs=tinysrgb&w=800"
+                      src="\src\images\bg_image_1.jpg"
                       alt="Rubanesh"
                       className="w-full h-full object-cover"
                     />

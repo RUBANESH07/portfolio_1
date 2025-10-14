@@ -17,7 +17,7 @@ function Contact() {
     {
       icon: Mail,
       label: 'Email',
-      value: 'rubanesh@aiengineering.com',
+      value: 'rubaneshr@gmail.com',
       link: 'mailto:rubanesh@aiengineering.com',
     },
     {
