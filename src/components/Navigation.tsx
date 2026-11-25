@@ -1,85 +1,86 @@
-import { Menu, X, Brain } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { navItems } from '../data';
+import Icon from './Icon';
 
-interface NavigationProps {
-  activeSection: string;
-  setActiveSection: (section: string) => void;
-}
+const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
-function Navigation({ activeSection, setActiveSection }: NavigationProps) {
-  const [isOpen, setIsOpen] = useState(false);
+function Navigation() {
+  const [active, setActive] = useState('home');
+  const [open, setOpen] = useState(false);
 
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' },
-  ];
+  // Highlight the nav item for the section currently in view
+  useEffect(() => {
+    const onScroll = () => {
+      let current = 'home';
+      for (const { id } of navItems) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const handleClick = (id: string) => {
-    setActiveSection(id);
-    setIsOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const navigate = (id: string) => {
+    setOpen(false);
+    go(id);
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-24 py-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => handleClick('home')}>
-            <div className="w-10 h-10 glass-effect-strong rounded-lg flex items-center justify-center border border-white/20">
-              <Brain className="text-white" size={24} />
-            </div>
-            <span className="text-xl font-bold text-white">
-              Rubanesh
-            </span>
-          </div>
+    <header
+      className={`menu-bar fixed left-0 top-0 z-50 w-full ${open ? 'bg-black/80 backdrop-blur-md md:bg-transparent md:backdrop-blur-none' : 'bg-transparent'}`}
+    >
+      <div className="menu-bar-inner flex h-20 w-full items-center justify-between px-margin md:px-12">
+        <button onClick={() => navigate('home')} className="menu-logo flex flex-col text-left">
+          <span className="menu-logo-name font-display-lg text-[22px] font-semibold uppercase leading-none tracking-[0.3em] text-on-surface">
+            RUBA<span className="text-primary-container">N</span>ESH
+          </span>
+          <span className="menu-logo-tagline mt-1.5 font-label-sm text-[9px] uppercase tracking-[0.35em] text-on-surface-variant">
+            Innovation · AI · Beyond
+          </span>
+        </button>
 
-          <div className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleClick(item.id)}
-                className={`relative text-sm font-medium transition-colors duration-300 ${
-                  activeSection === item.id ? 'text-white' : 'text-gray-400 hover:text-white'
-                }`}
-              >
-                {item.label}
-                {activeSection === item.id && (
-                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-white rounded-full"></div>
-                )}
-              </button>
-            ))}
-          </div>
+        <nav className="menu-links hidden items-center gap-8 md:flex">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => navigate(item.id)}
+              aria-current={active === item.id ? 'page' : undefined}
+              className={`menu-link relative pb-1 font-body-md text-body-md transition-colors ${
+                active === item.id ? 'text-primary-container' : 'text-on-surface hover:text-primary-container'
+              }`}
+            >
+              {item.label}
+              {active === item.id && (
+                <span className="menu-link-underline absolute inset-x-0 -bottom-0.5 h-[2px] bg-primary-container shadow-[0_0_8px_rgba(229,9,20,0.9)]" />
+              )}
+            </button>
+          ))}
+        </nav>
 
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-white hover:text-gray-300 transition-colors"
-          >
-            {isOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-
-        {isOpen && (
-          <div className="md:hidden mt-4 pb-4 space-y-3 animate-fade-in">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleClick(item.id)}
-                className={`block w-full text-left px-4 py-2 rounded-lg transition-all duration-300 ${
-                  activeSection === item.id
-                    ? 'glass-effect-strong text-white border border-white/20'
-                    : 'text-gray-400 hover:glass-effect hover:text-white'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        )}
+        <button onClick={() => setOpen(!open)} aria-label="Menu" className="menu-toggle-button text-on-surface md:hidden">
+          <Icon name={open ? 'close' : 'menu'} className="text-[28px]" />
+        </button>
       </div>
-    </nav>
+
+      {open && (
+        <div className="menu-mobile-list space-y-1 px-margin pb-4 md:hidden">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => navigate(item.id)}
+              className={`menu-mobile-link block w-full rounded-lg px-space-md py-space-sm text-left font-body-md ${
+                active === item.id ? 'text-primary-container' : 'text-on-surface'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </header>
   );
 }
 

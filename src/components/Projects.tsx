@@ -1,96 +1,203 @@
-import { ExternalLink, Github, Cpu, Camera, Bot, BarChart } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { projects } from '../data';
+import Icon from './Icon';
+
+const N = projects.length;
+const STEP = 360 / N; // degrees between cards on the drum
+const CARD_W = 300; // px (portrait card)
+const CARD_H = 505; // px
+const RADIUS = 330; // px, distance from the drum axis to each card
+const AUTOPLAY_MS = 3500;
+
+/** Shortest signed distance (in slides) from the active slide to slide i on the loop. */
+function offsetFrom(active: number, i: number) {
+  let d = (((i - active) % N) + N) % N;
+  if (d > N / 2) d -= N;
+  return d;
+}
+
+interface LinkButtonProps {
+  href: string;
+  icon: string;
+  label: string;
+  primary?: boolean;
+}
+
+/** Link button for a project. Greyed out and inactive until a URL is set in data.ts. */
+function LinkButton({ href, icon, label, primary }: LinkButtonProps) {
+  const base =
+    'inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 font-label-lg text-[12px] transition-all';
+  if (!href) {
+    return (
+      <span
+        title="Link coming soon"
+        aria-disabled="true"
+        className={`projects-card-button-disabled ${base} cursor-not-allowed border border-white/10 text-on-surface-variant/50`}
+      >
+        <Icon name={icon} className="text-[16px]" />
+        {label}
+      </span>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(e) => e.stopPropagation()}
+      className={`projects-card-button ${base} ${
+        primary
+          ? 'bg-primary-container text-on-primary-container shadow-[0_0_15px_rgba(229,9,20,0.4)] hover:shadow-[0_0_22px_rgba(229,9,20,0.7)]'
+          : 'border border-primary-container/50 text-on-surface hover:bg-primary-container/15'
+      }`}
+    >
+      <Icon name={icon} className="text-[16px]" />
+      {label}
+    </a>
+  );
+}
 
 function Projects() {
-  const projects = [
-    {
-      icon: Camera,
-      title: 'Real-Time Object Detection System',
-      description: 'Advanced computer vision system for real-time object detection and tracking with high accuracy and low latency.',
-      tags: ['PyTorch', 'OpenCV', 'YOLO', 'Python'],
-    },
-    {
-      icon: Bot,
-      title: 'Intelligent Automation Platform',
-      description: 'AI-powered automation tool that learns from user behavior and optimizes workflows automatically.',
-      tags: ['TensorFlow', 'NLP', 'React', 'FastAPI'],
-    },
-    {
-      icon: BarChart,
-      title: 'Predictive Analytics Engine',
-      description: 'Machine learning system for forecasting trends and patterns using advanced statistical models.',
-      tags: ['Scikit-learn', 'Pandas', 'Time Series', 'Docker'],
-    },
-    {
-      icon: Cpu,
-      title: 'Deep Learning Framework',
-      description: 'Custom neural network framework optimized for edge devices with minimal resource consumption.',
-      tags: ['C++', 'Python', 'CUDA', 'Optimization'],
-    },
-  ];
+  // `index` keeps counting up/down so the drum always spins the short way round
+  const [index, setIndex] = useState(0);
+  const active = ((index % N) + N) % N;
+
+  // Advance one project at a time; the timer restarts after every change (auto or manual)
+  useEffect(() => {
+    const id = window.setTimeout(() => setIndex((v) => v + 1), AUTOPLAY_MS);
+    return () => window.clearTimeout(id);
+  }, [index]);
+
+  const goTo = (target: number) => {
+    // rotate the short way to the target slide
+    setIndex((v) => v + offsetFrom(((v % N) + N) % N, target));
+  };
 
   return (
-    <section id="projects" className="min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-24 py-24 relative">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-96 h-96 bg-white/5 rounded-full blur-3xl top-1/3 right-1/3 animate-pulse delay-700"></div>
+    <section id="projects" className="projects-page mx-auto w-full max-w-7xl px-margin py-space-xl">
+      <div className="projects-title-row mb-space-lg flex items-center gap-space-sm">
+        <h2 className="projects-title font-headline-lg text-headline-lg font-bold text-on-surface">
+          My <span className="text-primary-container">Projects</span>
+        </h2>
+        <div className="projects-title-line h-[2px] w-16 bg-primary-container shadow-[0_0_8px_rgba(229,9,20,0.7)]" />
+        <span className="projects-counter ml-auto font-label-sm text-label-sm tracking-[0.2em] text-on-surface-variant">
+          {String(active + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
+        </span>
       </div>
 
-      <div className="max-w-7xl w-full mx-auto relative z-10">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Featured <span className="text-white">Projects</span>
-          </h2>
-          <div className="w-24 h-1 bg-white mx-auto rounded-full"></div>
-          <p className="text-gray-400 mt-6 text-lg max-w-2xl mx-auto">
-            Projects that matter — from real-time detection systems to intelligent automation tools
-          </p>
+      <div
+        className="projects-slider flex flex-col items-center gap-6"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') setIndex((v) => v + 1);
+          if (e.key === 'ArrowLeft') setIndex((v) => v - 1);
+        }}
+      >
+        {/* 3D barrel, spinning horizontally */}
+        <div
+          className="projects-drum-view relative w-full [mask-image:linear-gradient(to_right,transparent_0%,#000_18%,#000_82%,transparent_100%)]"
+          style={{ perspective: '1600px', height: CARD_H + 40 }}
+        >
+          <div
+            className="projects-drum absolute left-1/2 top-5 h-0 w-0"
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: `translateZ(-${RADIUS}px) rotateY(${-index * STEP}deg)`,
+              transition: 'transform 1500ms cubic-bezier(0.45, 0, 0.25, 1)',
+            }}
+          >
+            {projects.map((p, i) => {
+              const d = Math.abs(offsetFrom(active, i));
+              return (
+                <article
+                  key={p.title}
+                  onClick={() => goTo(i)}
+                  className={`projects-card group absolute top-0 flex cursor-pointer flex-col gap-space-md rounded-2xl border bg-surface-container-low p-space-md shadow-md transition-[opacity,border-color,box-shadow] duration-[1500ms] ease-in-out ${
+                    d === 0
+                      ? 'border-primary-container/60 shadow-[0_0_35px_rgba(229,9,20,0.25)]'
+                      : 'border-primary-container/20'
+                  }`}
+                  style={{
+                    width: CARD_W,
+                    height: CARD_H,
+                    marginLeft: -CARD_W / 2,
+                    transform: `rotateY(${i * STEP}deg) translateZ(${RADIUS}px)`,
+                    backfaceVisibility: 'hidden',
+                    opacity: d === 0 ? 1 : d === 1 ? 0.55 : 0,
+                  }}
+                  aria-hidden={d !== 0}
+                >
+                  <div className="projects-card-image-box relative h-48 w-full flex-shrink-0 overflow-hidden rounded-xl">
+                    <img
+                      src={p.image}
+                      alt={p.alt}
+                      loading="lazy"
+                      className="projects-card-image h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="projects-card-body flex min-h-0 flex-1 flex-col justify-between">
+                    <div>
+                      <div className="projects-card-badge mb-2 inline-flex rounded-full bg-primary-container px-2.5 py-0.5 font-label-sm text-[10px] uppercase tracking-wide text-on-primary-container">
+                        {p.badge}
+                      </div>
+                      <h3 className="projects-card-title flex items-start gap-1 font-headline-sm text-headline-sm font-bold text-on-surface">
+                        <span className="line-clamp-2">{p.title}</span>
+                        <Icon name="arrow_forward" className="mt-0.5 shrink-0 text-[18px] text-primary-container" />
+                      </h3>
+                      <p className="projects-card-text mt-1 line-clamp-3 font-body-sm text-body-sm text-on-surface-variant">
+                        {p.description}
+                      </p>
+                    </div>
+                    <div className="projects-card-footer space-y-3">
+                      <div className="projects-card-tags flex flex-wrap items-center gap-x-2 font-label-sm text-[11px] text-on-surface-variant/70">
+                        {p.tags.map((t, k) => (
+                          <span key={t}>
+                            {k > 0 && '• '}
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="projects-card-buttons flex gap-2">
+                        <LinkButton href={p.github} icon="code" label="Code" />
+                        <LinkButton href={p.site} icon="open_in_new" label="Live Site" primary />
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {projects.map((project, index) => (
-            <div
-              key={index}
-              className="group glass-effect border border-white/10 rounded-2xl overflow-hidden hover:border-white/30 transition-all duration-500 animate-fade-in-up hover:transform hover:scale-105"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className="h-2 bg-gradient-to-r from-white/50 to-white/10"></div>
-
-              <div className="p-8">
-                <div className="w-16 h-16 glass-effect-strong rounded-xl flex items-center justify-center mb-6 border border-white/20 group-hover:bg-white transition-all duration-300 group-hover:rotate-6">
-                  <project.icon className="text-white group-hover:text-black transition-colors duration-300" size={32} />
-                </div>
-
-                <h3 className="text-2xl font-bold mb-4 text-white transition-colors duration-300">
-                  {project.title}
-                </h3>
-
-                <p className="text-gray-400 mb-6 leading-relaxed">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tags.map((tag, tagIndex) => (
-                    <span
-                      key={tagIndex}
-                      className="px-3 py-1 glass-effect-strong text-gray-300 rounded-full text-sm border border-white/20"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex gap-4">
-                  <button className="flex items-center gap-2 px-4 py-2 bg-white text-black hover:bg-gray-200 rounded-lg transition-all duration-300 transform hover:scale-105">
-                    <ExternalLink size={18} />
-                    <span>View Project</span>
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 glass-effect border border-white/30 hover:bg-white/10 rounded-lg transition-all duration-300">
-                    <Github size={18} />
-                    <span>Code</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+        {/* Horizontal controls */}
+        <div className="projects-controls flex items-center gap-4">
+          <button
+            onClick={() => setIndex((v) => v - 1)}
+            aria-label="Previous project"
+            className="projects-arrow-button flex h-10 w-10 items-center justify-center rounded-full border border-primary-container/40 bg-surface-container-low text-on-surface transition hover:bg-primary-container"
+          >
+            <Icon name="keyboard_arrow_left" className="text-[22px]" />
+          </button>
+          <div className="projects-dots flex items-center gap-2">
+            {projects.map((p, i) => (
+              <button
+                key={p.title}
+                onClick={() => goTo(i)}
+                aria-label={`Show project ${i + 1}`}
+                className={`projects-dot h-1.5 rounded-full transition-all duration-500 ${
+                  i === active
+                    ? 'w-7 bg-primary-container shadow-[0_0_10px_rgba(229,9,20,0.8)]'
+                    : 'w-1.5 bg-white/25 hover:bg-white/50'
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => setIndex((v) => v + 1)}
+            aria-label="Next project"
+            className="projects-arrow-button flex h-10 w-10 items-center justify-center rounded-full border border-primary-container/40 bg-surface-container-low text-on-surface transition hover:bg-primary-container"
+          >
+            <Icon name="keyboard_arrow_right" className="text-[22px]" />
+          </button>
         </div>
       </div>
     </section>

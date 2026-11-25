@@ -1,85 +1,64 @@
-import { Brain, Eye, MessageSquare, TrendingUp, Code, Database } from 'lucide-react';
+import { useState } from 'react';
+import { skillCategories, skills, type SkillCategory } from '../data';
+import Icon from './Icon';
+
+type Filter = 'All' | SkillCategory;
+const filters: Filter[] = ['All', ...skillCategories];
 
 function Skills() {
-  const skillCategories = [
-    {
-      icon: Brain,
-      title: 'Deep Learning',
-      skills: ['Neural Networks', 'PyTorch', 'TensorFlow', 'Model Optimization'],
-    },
-    {
-      icon: Eye,
-      title: 'Computer Vision',
-      skills: ['Object Detection', 'Image Segmentation', 'Real-time Processing', 'OpenCV'],
-    },
-    {
-      icon: MessageSquare,
-      title: 'Natural Language Processing',
-      skills: ['Transformers', 'LLMs', 'Text Analysis', 'Sentiment Analysis'],
-    },
-    {
-      icon: TrendingUp,
-      title: 'Predictive Modeling',
-      skills: ['Time Series', 'Forecasting', 'Statistical Analysis', 'ML Pipelines'],
-    },
-    {
-      icon: Code,
-      title: 'Programming',
-      skills: ['Python', 'JavaScript', 'TypeScript', 'React'],
-    },
-    {
-      icon: Database,
-      title: 'Data & Tools',
-      skills: ['SQL', 'MongoDB', 'Docker', 'Git'],
-    },
-  ];
+  const [filter, setFilter] = useState<Filter>('All');
+  const visible = filter === 'All' ? skills : skills.filter((s) => s.category === filter);
+  const count = (f: Filter) => (f === 'All' ? skills.length : skills.filter((s) => s.category === f).length);
 
   return (
-    <section id="skills" className="min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-24 py-24 relative">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-96 h-96 bg-white/5 rounded-full blur-3xl bottom-1/4 right-1/4 animate-pulse"></div>
+    <section id="skills" className="skills-page mx-auto w-full max-w-7xl px-margin py-space-xl">
+      <div className="skills-title-row mb-space-lg flex items-center gap-space-sm">
+        <h2 className="skills-title font-headline-lg text-headline-lg font-bold text-on-surface">
+          My <span className="text-primary-container">Skills</span>
+        </h2>
+        <div className="skills-title-line h-[2px] w-16 bg-primary-container shadow-[0_0_8px_rgba(229,9,20,0.7)]" />
       </div>
 
-      <div className="max-w-7xl w-full mx-auto relative z-10">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Technical <span className="text-white">Expertise</span>
-          </h2>
-          <div className="w-24 h-1 bg-white mx-auto rounded-full"></div>
-          <p className="text-gray-400 mt-6 text-lg max-w-2xl mx-auto">
-            Passionate about learning — always exploring new ways to make AI more meaningful and accessible
-          </p>
-        </div>
+      {/* Filter */}
+      <div className="skills-filter-bar mb-space-lg flex flex-wrap gap-2" role="tablist" aria-label="Filter skills">
+        {filters.map((f) => (
+          <button
+            key={f}
+            role="tab"
+            aria-selected={filter === f}
+            onClick={() => setFilter(f)}
+            className={`skills-filter-button rounded-full border px-4 py-1.5 font-label-lg text-label-lg transition-all ${
+              filter === f
+                ? 'border-primary-container bg-primary-container text-on-primary-container shadow-[0_0_18px_rgba(229,9,20,0.5)]'
+                : 'border-primary-container/25 bg-surface-container-low text-on-surface-variant hover:border-primary-container/60 hover:text-on-surface'
+            }`}
+          >
+            {f} <span className="ml-1 text-[11px] opacity-70">{count(f)}</span>
+          </button>
+        ))}
+      </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {skillCategories.map((category, index) => (
-            <div
-              key={index}
-              className="group glass-effect border border-white/10 rounded-2xl p-8 hover:border-white/30 transition-all duration-500 animate-fade-in-up hover:transform hover:scale-105"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <div className="w-16 h-16 glass-effect-strong rounded-xl flex items-center justify-center mb-6 border border-white/20 group-hover:bg-white group-hover:border-white transition-all duration-300 group-hover:rotate-6">
-                <category.icon className="text-white group-hover:text-black transition-colors duration-300" size={32} />
+      {/* key=filter remounts the grid so the pop-in animation replays on every filter change */}
+      <div key={filter} className="skills-grid grid grid-cols-2 content-start lg:min-h-[420px] gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        {visible.map((s, i) => (
+          <div
+            key={s.name}
+            style={{ animationDelay: `${i * 40}ms` }}
+            className="skills-tile skill-pop group flex cursor-default items-center rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md transition-all hover:bg-surface-container hover:shadow-[0_0_15px_rgba(229,9,20,0.25)]"
+          >
+            <div className="skills-tile-content skill-vibrate flex min-w-0 items-center gap-3">
+              <div className="skills-tile-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-high transition-transform group-hover:scale-110">
+                <Icon name={s.icon} className={`${s.color} text-[22px]`} />
               </div>
-
-              <h3 className="text-xl font-bold mb-4 text-white transition-colors duration-300">
-                {category.title}
-              </h3>
-
-              <ul className="space-y-2">
-                {category.skills.map((skill, skillIndex) => (
-                  <li
-                    key={skillIndex}
-                    className="flex items-center gap-2 text-gray-400 group-hover:text-gray-300 transition-colors duration-300"
-                  >
-                    <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                    {skill}
-                  </li>
-                ))}
-              </ul>
+              <div className="min-w-0">
+                <div className="skills-tile-name font-body-md leading-tight text-body-md font-semibold text-on-surface">{s.name}</div>
+                {filter === 'All' && (
+                  <div className="skills-tile-category font-label-sm text-[10px] text-on-surface-variant">{s.category}</div>
+                )}
+              </div>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );

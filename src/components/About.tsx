@@ -1,74 +1,62 @@
-import { Heart, Code2, Lightbulb, Users } from 'lucide-react';
+import Icon from './Icon';
+
+const stats = [
+  { icon: 'badge', title: '2 Years', sub: 'Experience' },
+  { icon: 'code_blocks', title: '6+ Projects', sub: 'Real-Time Projects Completed' },
+  { icon: 'lightbulb', title: 'Always Learning', sub: '& Innovating' },
+];
 
 function About() {
-  const highlights = [
-    {
-      icon: Lightbulb,
-      title: 'AI Engineer with a creative edge',
-      description: 'Blending innovation and artistry in every project',
-    },
-    {
-      icon: Code2,
-      title: 'Deep Technical Expertise',
-      description: 'Deep Learning, Computer Vision, NLP, and Predictive Modeling',
-    },
-    {
-      icon: Heart,
-      title: 'Human-Centered AI',
-      description: 'Technology that connects, not replaces',
-    },
-    {
-      icon: Users,
-      title: 'Vision for the Future',
-      description: 'Build AI that inspires, empowers, and evolves with humanity',
-    },
-  ];
-
   return (
-    <section id="about" className="min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-24 py-24 relative">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-96 h-96 bg-white/5 rounded-full blur-3xl top-1/2 left-1/4 animate-pulse delay-500"></div>
-      </div>
-
-      <div className="max-w-7xl w-full mx-auto relative z-10">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            About <span className="text-white">Me</span>
-          </h2>
-          <div className="w-24 h-1 bg-white mx-auto rounded-full"></div>
-        </div>
-
-        <div className="glass-effect border border-white/10 rounded-3xl p-8 md:p-12 mb-12 animate-fade-in-up delay-200 hover:border-white/20 transition-all duration-500">
-          <p className="text-xl text-gray-300 leading-relaxed mb-6">
-            With a love for innovation, I build solutions that combine{' '}
-            <span className="text-white font-medium">logic, creativity, and empathy.</span>
-          </p>
-          <p className="text-xl text-gray-300 leading-relaxed mb-6">
-            From deep learning models to real-time intelligent systems, my goal is to make AI feel alive —{' '}
-            <span className="text-white font-medium">powerful yet personal, technical yet thoughtful.</span>
-          </p>
-          <p className="text-xl text-gray-300 leading-relaxed">
-            Every line of code I write is a step toward shaping a future where{' '}
-            <span className="text-white font-medium">technology understands us better than ever.</span>
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {highlights.map((item, index) => (
-            <div
-              key={index}
-              className="group glass-effect border border-white/10 rounded-2xl p-8 hover:border-white/30 transition-all duration-500 animate-fade-in-up hover:transform hover:scale-105"
-              style={{ animationDelay: `${(index + 3) * 100}ms` }}
+    <section id="about" className="about-page mx-auto w-full max-w-7xl px-margin py-space-xl">
+      <div className="about-grid grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="about-bio-card flex flex-col justify-between rounded-2xl border border-primary-container/25 bg-surface-container-low p-space-lg shadow-lg lg:col-span-5">
+          <div>
+            <div className="about-title-row mb-space-md flex items-center gap-space-sm">
+              <h2 className="about-title font-headline-lg text-headline-lg font-bold text-on-surface">
+                About <span className="text-primary-container">Me</span>
+              </h2>
+              <div className="about-title-line h-[2px] flex-1 bg-gradient-to-r from-primary-container to-transparent" />
+            </div>
+            <p className="about-text mb-space-lg font-body-md text-body-md leading-relaxed text-on-surface-variant">
+              I&apos;m Rubanesh, an AI &amp; Machine Learning Engineer with a deep passion for designing intelligent,
+              scalable, and user-centric systems. I specialize in deep neural architectures, computer vision
+              pipelines, and full-stack integration to solve complex real-world challenges.
+            </p>
+          </div>
+          <div>
+            <button
+              onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+              className="about-button inline-flex items-center gap-space-xs rounded-full bg-surface-container-high px-6 py-2.5 font-label-lg text-label-lg text-on-surface transition-all hover:bg-primary-container hover:text-on-primary-container hover:shadow-[0_0_15px_rgba(229,9,20,0.4)]"
             >
-              <div className="w-16 h-16 glass-effect-strong rounded-xl flex items-center justify-center mb-6 border border-white/20 group-hover:border-white/40 transition-colors duration-300">
-                <item.icon className="text-white" size={32} />
+              <span>Know More</span>
+              <Icon name="arrow_forward" className="text-[16px]" />
+            </button>
+          </div>
+        </div>
+
+        <div className="about-stats flex flex-col justify-between gap-3 lg:col-span-3">
+          {stats.map((s) => (
+            <div key={s.title} className="about-stat-card flex items-center gap-space-md rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md shadow-sm">
+              <div className="about-stat-icon flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-high text-primary-container shadow-sm">
+                <Icon name={s.icon} className="text-[20px]" />
               </div>
-              <h3 className="text-xl font-bold mb-3 text-white transition-colors duration-300">
-                {item.title}
-              </h3>
-              <p className="text-gray-400 leading-relaxed">{item.description}</p>
+              <div>
+                <div className="about-stat-value font-headline-sm text-headline-sm font-bold text-on-surface">{s.title}</div>
+                <div className="about-stat-label font-body-sm text-body-sm text-on-surface-variant">{s.sub}</div>
+              </div>
             </div>
           ))}
+        </div>
+
+        <div className="about-page-image-box group relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-2xl border border-primary-container/25 bg-surface-container-lowest shadow-lg lg:col-span-4">
+          <img
+            src="/assets/about-ai-chip.webp"
+            alt="Glowing red AI processor chip on a circuit board"
+            loading="lazy"
+            className="about-page-image absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="about-page-image-fade absolute inset-0 bg-gradient-to-t from-surface via-transparent to-surface/40" />
         </div>
       </div>
     </section>
