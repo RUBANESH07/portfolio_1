@@ -129,6 +129,8 @@ function Hero() {
             </div>
           </div>
         </div>
+        {/* 20% dark tint over the portrait */}
+        <div className="home-page-image-dim pointer-events-none absolute inset-0 bg-black/30" />
         {/* Bottom fade into the next section */}
         <div className="home-page-image-fade absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0b0b0e] to-transparent" />
       </div>
@@ -149,11 +151,11 @@ function Hero() {
             ))}
           </h1>
 
-          <h2 className="home-role mb-space-md font-headline-lg text-headline-lg font-bold tracking-normal text-on-surface">
+          <h2 className="home-role mb-space-md w-fit origin-left cursor-default font-headline-lg text-headline-lg font-bold tracking-normal text-on-surface transition-transform duration-500 ease-out hover:scale-110">
             AI &amp; Machine Learning Engineer
           </h2>
 
-          <p className="home-tagline mb-space-xl max-w-xl font-body-lg text-body-lg text-on-surface-variant">
+          <p className="home-tagline mb-space-xl max-w-xl origin-left cursor-default font-body-lg text-body-lg text-on-surface-variant transition-transform duration-500 ease-out hover:scale-110">
             Building Intelligent Solutions for a{' '}
             <span className="home-tagline-highlight font-semibold text-primary-container drop-shadow-[0_0_10px_rgba(229,9,20,0.4)]">
               Smarter

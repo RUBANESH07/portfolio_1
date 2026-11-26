@@ -10,7 +10,7 @@ function About() {
   return (
     <section id="about" className="about-page mx-auto w-full max-w-7xl px-margin py-space-xl">
       <div className="about-grid grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <div className="about-bio-card flex flex-col justify-between rounded-2xl border border-primary-container/25 bg-surface-container-low p-space-lg shadow-lg lg:col-span-5">
+        <div className="about-bio-card flex flex-col justify-between transition-transform duration-500 ease-out hover:scale-[1.03] rounded-2xl border border-primary-container/25 bg-surface-container-low p-space-lg shadow-lg lg:col-span-5">
           <div>
             <div className="about-title-row mb-space-md flex items-center gap-space-sm">
               <h2 className="about-title font-headline-lg text-headline-lg font-bold text-on-surface">
@@ -37,7 +37,7 @@ function About() {
 
         <div className="about-stats flex flex-col justify-between gap-3 lg:col-span-3">
           {stats.map((s) => (
-            <div key={s.title} className="about-stat-card flex items-center gap-space-md rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md shadow-sm">
+            <div key={s.title} className="about-stat-card flex items-center gap-space-md transition-transform duration-500 ease-out hover:scale-105 rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md shadow-sm">
               <div className="about-stat-icon flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-high text-primary-container shadow-sm">
                 <Icon name={s.icon} className="text-[20px]" />
               </div>

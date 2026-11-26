@@ -36,7 +36,7 @@ body {
 }
 
 .skill-pop {
-  animation: skill-pop 400ms ease-out both;
+  animation: skill-pop 400ms ease-out backwards;
 }
 
 /* Vibrate a skill tile's content while the mouse is over it */

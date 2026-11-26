@@ -44,7 +44,7 @@ function Skills() {
           <div
             key={s.name}
             style={{ animationDelay: `${i * 40}ms` }}
-            className="skills-tile skill-pop group flex cursor-default items-center rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md transition-all hover:bg-surface-container hover:shadow-[0_0_15px_rgba(229,9,20,0.25)]"
+            className={`skills-tile skill-pop group flex cursor-default items-center rounded-xl border border-primary-container/25 bg-surface-container-low p-space-md relative transition-all duration-300 hover:z-10 hover:scale-[1.2] hover:border-primary-container hover:bg-surface-container hover:shadow-[0_0_14px_rgba(229,9,20,0.9),0_0_36px_rgba(229,9,20,0.55),inset_0_0_18px_rgba(229,9,20,0.25)]`}
           >
             <div className="skills-tile-content skill-vibrate flex min-w-0 items-center gap-3">
               <div className="skills-tile-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-high transition-transform group-hover:scale-110">
