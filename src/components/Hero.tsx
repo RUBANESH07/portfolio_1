@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { coreStack } from '../data';
 import Icon from './Icon';
 
@@ -26,7 +26,66 @@ function JumpLetter({ char, index }: { char: string; index: number }) {
   );
 }
 
+const BUBBLE_COLS = 9;
+const BUBBLE_ROWS = 11;
+const IMG_SRC = '/assets/hero.webp';
+const IMG_RATIO = 1042 / 1233;
+
+/** One square piece of the portrait: when the mouse is over it, the piece rises smoothly off the photo with a 3D tilt that follows the pointer. */
+function Bubble({ col, row }: { col: number; row: number }) {
+  const tilt = (e: React.MouseEvent<HTMLSpanElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty('--ry', `${(x * 16).toFixed(1)}deg`);
+    e.currentTarget.style.setProperty('--rx', `${(-y * 16).toFixed(1)}deg`);
+  };
+  return (
+    <span onMouseMove={tilt} className="home-bubble pointer-events-auto block h-full w-full cursor-pointer">
+      <span
+        className="home-bubble-piece block h-full w-full"
+        style={{
+          backgroundImage: `url(${IMG_SRC})`,
+          backgroundSize: `${BUBBLE_COLS * 100}% ${BUBBLE_ROWS * 100}%`,
+          backgroundPosition: `${(col / (BUBBLE_COLS - 1)) * 100}% ${(row / (BUBBLE_ROWS - 1)) * 100}%`,
+        }}
+      />
+    </span>
+  );
+}
+
+/** Which grid cells actually contain part of the person (alpha > threshold), measured from the image itself. */
+function useFilledCells() {
+  const [cells, setCells] = useState<boolean[] | null>(null);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      const w = BUBBLE_COLS * 8;
+      const h = BUBBLE_ROWS * 8;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const out: boolean[] = [];
+      for (let r = 0; r < BUBBLE_ROWS; r++) {
+        for (let c = 0; c < BUBBLE_COLS; c++) {
+          let sum = 0;
+          for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) sum += data[((r * 8 + y) * w + c * 8 + x) * 4 + 3];
+          out.push(sum / 64 / 255 > 0.04);
+        }
+      }
+      setCells(out);
+    };
+    img.src = IMG_SRC;
+  }, []);
+  return cells;
+}
+
 function Hero() {
+  const filled = useFilledCells();
   return (
     <section id="home" className="home-page relative min-h-screen w-full">
       {/* Portrait: covers ~63% of the home section (mount a three.js canvas here later if you like) */}
@@ -44,18 +103,39 @@ function Hero() {
             <span className="home-page-image-dot absolute right-[4%] top-[70%] h-1.5 w-1.5 rounded-full bg-primary-container shadow-[0_0_10px_#e50914]" />
           </div>
         </div>
-        <img
-          src="/assets/hero.webp"
-          alt="Rubanesh"
-          className="home-page-image relative h-full w-full select-none box-border origin-top-right -mt-5 pt-8 lg:-translate-x-[10%] lg:-translate-y-[6%] lg:scale-[1.54] object-contain object-right-bottom [mask-image:linear-gradient(to_right,transparent_0%,#000_12%)]"
-        />
+        {/* Normal portrait; an invisible grid of tiles on top lifts the touched piece of the photo into a 3D bubble that jumps */}
+        <div className="home-page-image relative -mt-5 box-border flex h-full w-full origin-top-right items-end justify-end pt-8 lg:-translate-x-[10%] lg:-translate-y-[6%] lg:scale-[1.85] [mask-image:linear-gradient(to_right,transparent_0%,#000_12%)]">
+          <div
+            className="home-bubbles relative h-full max-w-full select-none"
+            style={{
+              aspectRatio: String(IMG_RATIO),
+            }}
+          >
+            <img src={IMG_SRC} alt="Rubanesh" className="home-portrait-img absolute inset-0 h-full w-full select-none" draggable={false} />
+            <div
+              className="absolute inset-0 grid"
+              style={{
+                gridTemplateColumns: `repeat(${BUBBLE_COLS}, 1fr)`,
+                gridTemplateRows: `repeat(${BUBBLE_ROWS}, 1fr)`,
+              }}
+            >
+            {filled?.map((on, i) =>
+              on ? (
+                <Bubble key={i} col={i % BUBBLE_COLS} row={Math.floor(i / BUBBLE_COLS)} />
+              ) : (
+                <span key={i} />
+              ),
+            )}
+            </div>
+          </div>
+        </div>
         {/* Bottom fade into the next section */}
         <div className="home-page-image-fade absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0b0b0e] to-transparent" />
       </div>
 
-      <div className="home-page-content relative z-10 mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 items-start gap-12 px-margin pb-space-xl pt-32 lg:pt-36 lg:grid-cols-12">
+      <div className="home-page-content pointer-events-none relative z-10 mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 items-start gap-12 px-margin pb-space-xl pt-32 lg:pt-36 lg:grid-cols-12">
         {/* Left column */}
-        <div className="home-page-text z-10 flex flex-col justify-center lg:col-span-7">
+        <div className="home-page-text pointer-events-auto z-10 flex flex-col justify-center lg:col-span-7">
           <div className="home-hello mb-space-sm flex items-center gap-space-sm">
             <span className="home-hello-text font-label-sm text-label-sm uppercase tracking-[0.25em] text-on-surface-variant">
               HELLO, I&apos;M

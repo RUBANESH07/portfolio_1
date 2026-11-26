@@ -70,3 +70,49 @@ body {
 .letter-jump {
   animation: letter-jump 600ms cubic-bezier(0.3, 0, 0.3, 1);
 }
+
+/* A square piece of the home portrait: rises smoothly and tilts in 3D while the mouse is over it */
+.home-bubble {
+  position: relative;
+  z-index: 0;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+.home-bubble:hover {
+  z-index: 5;
+}
+
+.home-bubble-piece {
+  background-repeat: no-repeat;
+  transform: perspective(700px) translateZ(0) rotateX(0) rotateY(0);
+  opacity: 0;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
+  will-change: transform;
+}
+
+/* the rest of the photo: slightly darker, softly blurred and zoomed out while a piece is lifted */
+.home-portrait-img {
+  transition: filter 500ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.home-bubbles:has(.home-bubble:hover) .home-portrait-img {
+  filter: brightness(0.5) blur(2px);
+  transform: scale(0.97);
+}
+
+.home-bubble:hover .home-bubble-piece {
+  transform: perspective(700px) translateY(-14px) translateZ(46px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04);
+  transition-duration: 350ms;
+  opacity: 1;
+  box-shadow:
+    0 0 18px rgba(229, 9, 20, 0.95),
+    0 0 48px rgba(229, 9, 20, 0.6),
+    1px 1px 0 rgba(70, 40, 40, 0.95),
+    2px 2px 0 rgba(55, 30, 30, 0.95),
+    3px 3px 0 rgba(40, 22, 22, 0.95),
+    4px 4px 0 rgba(28, 14, 14, 0.95),
+    inset 0 0 0 1px rgba(255, 90, 90, 0.55),
+    0 22px 28px rgba(0, 0, 0, 0.55);
+}
