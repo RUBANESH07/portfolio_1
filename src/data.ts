@@ -100,7 +100,7 @@ export const projects: Project[] = [
     ),
     alt: 'Hairstyle recommendation interface with facial scanning landmarks',
     github: '',
-    site: '',
+    site: 'https://hairstyle-ai-eight.vercel.app/',
   },
   {
     badge: 'Personal AI Project',
